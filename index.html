@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SP Traduções — Prospecção</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f5f5f5; color: #222; }
+.topbar { background: #11008D; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+.topbar span { color: #fff; font-size: 15px; font-weight: bold; letter-spacing: 0.3px; }
+.topbar small { color: #b0aadd; font-size: 12px; margin-left: 8px; }
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+/* API */
+.api-box { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.api-box label { font-size: 12px; color: #666; white-space: nowrap; }
+.api-box input[type=password] { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-family: monospace; font-size: 12px; }
+.api-status { font-size: 11px; white-space: nowrap; }
+.api-status.ok { color: #1a7a3f; font-weight: bold; }
+.api-status.erro { color: #c0392b; font-weight: bold; }
+
+/* Filtros de busca */
+.search-box { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; }
+.search-box h3 { font-size: 13px; color: #11008D; font-weight: bold; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.search-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.search-grid-bottom { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+.field label { display: block; font-size: 11px; color: #666; margin-bottom: 4px; font-weight: bold; }
+.field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+.field input:focus, .field select:focus { outline: none; border-color: #11008D; }
+.sugestoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.sug-btn { padding: 3px 10px; font-size: 11px; border: 1px solid #b0aadd; border-radius: 12px; background: #f0eeff; color: #11008D; cursor: pointer; }
+.sug-btn:hover { background: #11008D; color: #fff; }
+.btn-buscar { padding: 9px 28px; background: #11008D; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+.btn-buscar:hover { background: #0d0070; }
+.btn-buscar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Stats */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px 16px; }
+.stat-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+.stat-value { font-size: 24px; font-weight: bold; color: #11008D; }
+
+/* Filtros de status */
+.filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.filters span { font-size: 12px; color: #888; margin-right: 4px; }
+.filter-btn { padding: 5px 14px; font-size: 12px; border: 1px solid #ddd; border-radius: 16px; background: #fff; cursor: pointer; color: #555; }
+.filter-btn.active { background: #11008D; color: #fff; border-color: #11008D; }
+.filter-btn:hover:not(.active) { background: #f0eeff; border-color: #b0aadd; }
+
+/* Tabela */
+.table-wrap { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.table-header { display: grid; grid-template-columns: 2fr 1.8fr 1.8fr 1.2fr 90px; padding: 10px 16px; background: #E65C38; font-size: 11px; color: #fff; font-weight: bold; text-transform: uppercase; letter-spacing: 0.4px; }
+.prospect-row { display: grid; grid-template-columns: 2fr 1.8fr 1.8fr 1.2fr 90px; padding: 11px 16px; border-top: 1px solid #f0f0f0; align-items: center; font-size: 13px; }
+.prospect-row:hover { background: #fafafa; }
+.prospect-row:nth-child(even) { background: #f9f8fe; }
+.prospect-row:nth-child(even):hover { background: #f0eeff; }
+.prospect-name { font-weight: bold; color: #11008D; font-size: 13px; }
+.prospect-sub { font-size: 11px; color: #999; margin-top: 2px; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+.badge-novo { background: #e3eeff; color: #1a4a9e; }
+.badge-contatado { background: #fff3cd; color: #856404; }
+.badge-respondeu { background: #d4edda; color: #155724; }
+.badge-perdido { background: #f8d7da; color: #721c24; }
+.action-btn { font-size: 11px; padding: 4px 10px; border: 1px solid #ddd; border-radius: 6px; background: transparent; cursor: pointer; color: #555; margin-right: 4px; }
+.action-btn:hover { background: #f0eeff; border-color: #11008D; color: #11008D; }
+.del-btn { font-size: 11px; padding: 4px 8px; border: 1px solid #f0a0a0; border-radius: 6px; background: transparent; cursor: pointer; color: #c0392b; }
+.del-btn:hover { background: #fde8e8; }
+
+/* Bottom bar */
+.bottom-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.info-txt { font-size: 12px; color: #888; }
+.btn-secondary { padding: 8px 18px; background: #fff; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; cursor: pointer; color: #333; }
+.btn-secondary:hover { background: #f5f5f5; }
+.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-laranja { padding: 8px 18px; background: #E65C38; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; color: #fff; font-weight: bold; }
+.btn-laranja:hover { background: #c94e2e; }
+
+.loading-row, .empty-row { text-align: center; padding: 2.5rem; color: #999; font-size: 14px; }
+.regiao-tag { font-size: 11px; color: #888; background: #f0f0f0; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+
+@media (max-width: 700px) {
+  .search-grid, .search-grid-bottom { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .table-header, .prospect-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span>SP Traduções</span>
+  <small>|</small>
+  <small>Gerador de Lista de Prospecção</small>
+</div>
+
+<div class="main">
+
+  <!-- API KEY -->
+  <div class="api-box">
+    <label>Chave API Anthropic</label>
+    <input type="password" id="api-key" placeholder="sk-ant-..." oninput="verificarChave()" autocomplete="off" />
+    <div class="api-status" id="api-status">Cole sua chave para começar</div>
+  </div>
+
+  <!-- BUSCA -->
+  <div class="search-box">
+    <h3>Parâmetros de busca</h3>
+    <div class="search-grid">
+      <div class="field">
+        <label>Segmento / Tipo de empresa</label>
+        <input type="text" id="segmento" placeholder="Ex: escritórios de advocacia, clínicas..." value="escritórios de advocacia" />
+        <div class="sugestoes">
+          <button class="sug-btn" onclick="setSeg('escritórios de advocacia')">Advocacia</button>
+          <button class="sug-btn" onclick="setSeg('empresas de importação e exportação')">Importação/Exportação</button>
+          <button class="sug-btn" onclick="setSeg('despachantes aduaneiros')">Despachantes</button>
+          <button class="sug-btn" onclick="setSeg('assessorias de cidadania italiana')">Cidadania italiana</button>
+          <button class="sug-btn" onclick="setSeg('agências de intercâmbio')">Intercâmbio</button>
+          <button class="sug-btn" onclick="setSeg('empresas de relocation')">Relocation</button>
+          <button class="sug-btn" onclick="setSeg('empresas de RH e multinacionais')">RH / Multinacionais</button>
+          <button class="sug-btn" onclick="setSeg('clínicas com pacientes estrangeiros')">Clínicas</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Especialidade / Foco</label>
+        <input type="text" id="especialidade" placeholder="Ex: direito internacional, sucessões..." value="" />
+      </div>
+      <div class="field">
+        <label>Porte da empresa</label>
+        <select id="porte">
+          <option value="todos os portes">Todos os portes</option>
+          <option value="pequeno porte">Pequeno porte</option>
+          <option value="médio porte">Médio porte</option>
+          <option value="grande porte">Grande porte</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-grid-bottom">
+      <div class="field">
+        <label>Região</label>
+        <select id="regiao" onchange="atualizarRegiao()">
+          <option value="sp-capital">São Paulo — Capital</option>
+          <option value="sp-estado">São Paulo — Estado inteiro</option>
+          <option value="brasil">Brasil inteiro</option>
+          <option value="estado">Escolher estado</option>
+        </select>
+      </div>
+      <div class="field" id="field-estado" style="display:none;">
+        <label>Estado</label>
+        <select id="estado">
+          <option>Acre (AC)</option><option>Alagoas (AL)</option><option>Amapá (AP)</option>
+          <option>Amazonas (AM)</option><option>Bahia (BA)</option><option>Ceará (CE)</option>
+          <option>Distrito Federal (DF)</option><option>Espírito Santo (ES)</option>
+          <option>Goiás (GO)</option><option>Maranhão (MA)</option><option>Mato Grosso (MT)</option>
+          <option>Mato Grosso do Sul (MS)</option><option>Minas Gerais (MG)</option>
+          <option>Pará (PA)</option><option>Paraíba (PB)</option><option>Paraná (PR)</option>
+          <option>Pernambuco (PE)</option><option>Piauí (PI)</option>
+          <option>Rio de Janeiro (RJ)</option><option>Rio Grande do Norte (RN)</option>
+          <option>Rio Grande do Sul (RS)</option><option>Rondônia (RO)</option>
+          <option>Roraima (RR)</option><option selected>São Paulo (SP)</option>
+          <option>Santa Catarina (SC)</option><option>Sergipe (SE)</option>
+          <option>Tocantins (TO)</option>
+        </select>
+      </div>
+      <div></div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn-buscar" id="btn-buscar" onclick="buscarProspects()" disabled>Buscar 50 prospects</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat"><div class="stat-label">Total de prospects</div><div class="stat-value" id="stat-total">0</div></div>
+    <div class="stat"><div class="stat-label">Contatados</div><div class="stat-value" id="stat-contatados" style="color:#856404;">0</div></div>
+    <div class="stat"><div class="stat-label">Responderam</div><div class="stat-value" id="stat-responderam" style="color:#155724;">0</div></div>
+    <div class="stat"><div class="stat-label">Perdidos</div><div class="stat-value" id="stat-perdidos" style="color:#721c24;">0</div></div>
+  </div>
+
+  <!-- FILTROS STATUS -->
+  <div class="filters">
+    <span>Filtrar:</span>
+    <button class="filter-btn active" onclick="filtrar('todos', this)">Todos</button>
+    <button class="filter-btn" onclick="filtrar('Novo', this)">Novos</button>
+    <button class="filter-btn" onclick="filtrar('Contatado', this)">Contatados</button>
+    <button class="filter-btn" onclick="filtrar('Respondeu', this)">Responderam</button>
+    <button class="filter-btn" onclick="filtrar('Perdido', this)">Perdidos</button>
+  </div>
+
+  <!-- TABELA -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <span>Empresa</span>
+      <span>Especialidade</span>
+      <span>Contato</span>
+      <span>Status</span>
+      <span>Ações</span>
+    </div>
+    <div id="lista-prospects">
+      <div class="empty-row">Configure os parâmetros acima e clique em Buscar</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <span class="info-txt" id="pagination-info"></span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-secondary" id="btn-mais" onclick="buscarProspects()" disabled>+ Gerar mais 50</button>
+      <button class="btn-secondary" onclick="limparLista()" id="btn-limpar" style="display:none;">Limpar lista</button>
+      <button class="btn-laranja" onclick="exportarCSV()">Exportar CSV</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let prospects = [];
+let filtroAtivo = 'todos';
+let buscando = false;
+
+const statusMap = {
+  'Novo': 'badge-novo',
+  'Contatado': 'badge-contatado',
+  'Respondeu': 'badge-respondeu',
+  'Perdido': 'badge-perdido'
+};
+
+function setSeg(val) {
+  document.getElementById('segmento').value = val;
+}
+
+function atualizarRegiao() {
+  const r = document.getElementById('regiao').value;
+  document.getElementById('field-estado').style.display = r === 'estado' ? 'block' : 'none';
+}
+
+function getRegiaoTexto() {
+  const r = document.getElementById('regiao').value;
+  if (r === 'sp-capital') return 'São Paulo capital (SP), com bairros reais como Faria Lima, Itaim Bibi, Pinheiros, Vila Olímpia, Jardins, Paulista, Moema, Brooklin, Centro, Berrini';
+  if (r === 'sp-estado') return 'estado de São Paulo (incluindo capital e cidades como Campinas, Santos, São Bernardo, Guarulhos, Ribeirão Preto, Sorocaba)';
+  if (r === 'brasil') return 'Brasil inteiro (distribua entre as principais cidades: São Paulo, Rio de Janeiro, Brasília, Belo Horizonte, Porto Alegre, Curitiba, Salvador, Recife)';
+  const estado = document.getElementById('estado').value;
+  return `estado de ${estado}, com cidades reais desse estado`;
+}
+
+function verificarChave() {
+  const key = document.getElementById('api-key').value.trim();
+  const status = document.getElementById('api-status');
+  const btn = document.getElementById('btn-buscar');
+  const btnMais = document.getElementById('btn-mais');
+  if (key.startsWith('sk-ant-') && key.length > 20) {
+    status.textContent = '✓ Chave válida — pronto para buscar';
+    status.className = 'api-status ok';
+    btn.disabled = false;
+    btnMais.disabled = false;
+  } else if (key.length > 0) {
+    status.textContent = '✗ Formato inválido — deve começar com sk-ant-...';
+    status.className = 'api-status erro';
+    btn.disabled = true;
+    btnMais.disabled = true;
+  } else {
+    status.textContent = 'Cole sua chave para começar';
+    status.className = 'api-status';
+    btn.disabled = true;
+    btnMais.disabled = true;
+  }
+}
+
+async function buscarProspects() {
+  if (buscando) return;
+  const key = document.getElementById('api-key').value.trim();
+  const segmento = document.getElementById('segmento').value.trim() || 'escritórios de advocacia';
+  const especialidade = document.getElementById('especialidade').value.trim();
+  const porte = document.getElementById('porte').value;
+  const regiao = getRegiaoTexto();
+  const lista = document.getElementById('lista-prospects');
+
+  buscando = true;
+  document.getElementById('btn-buscar').disabled = true;
+  document.getElementById('btn-mais').disabled = true;
+  lista.innerHTML = `<div class="loading-row">Buscando ${segmento}... aguarde alguns segundos</div>`;
+
+  const nomesExistentes = prospects.map(p => p.nome).join(', ') || 'nenhum ainda';
+  const focuEsp = especialidade ? `com foco em ${especialidade}` : '';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 4000,
+        system: 'Você é um assistente de prospecção comercial para a SP Traduções, empresa de tradução juramentada. Retorne APENAS JSON válido, sem markdown, sem explicações, sem backticks. Formato: {"prospects":[{"nome":"...","especialidade":"...","email":"...","telefone":"...","site":"...","cidade":"..."}]}',
+        messages: [{
+          role: 'user',
+          content: `Gere uma lista com 50 empresas do tipo "${segmento}" ${focuEsp}, de ${porte}, localizadas em: ${regiao}.
+
+REGRAS OBRIGATÓRIAS:
+- Nomes de empresas brasileiras CRÍVEIS e TOTALMENTE DIFERENTES entre si — NUNCA repita nomes
+- Cada empresa deve ter uma especialidade/foco específico dentro do segmento
+- Email profissional fictício com domínio próprio da empresa
+- Telefone fictício com DDD correto para a cidade/região
+- Site fictício com .adv.br, .com.br ou .com
+- Campo "cidade" com a cidade real onde a empresa está
+
+NOMES JÁ NA LISTA — NÃO REPITA NENHUM:
+${nomesExistentes}
+
+Retorne apenas o JSON.`
+        }]
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error?.message || `Erro ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    const novos = parsed.prospects.map(p => ({ ...p, status: 'Novo' }));
+
+    // Anti-duplicata local
+    const nomesAtuais = new Set(prospects.map(p => p.nome.toLowerCase()));
+    const semDup = novos.filter(p => !nomesAtuais.has(p.nome.toLowerCase()));
+
+    prospects = [...prospects, ...semDup];
+    document.getElementById('btn-limpar').style.display = 'inline-block';
+    renderizar();
+
+  } catch(e) {
+    lista.innerHTML = `<div class="loading-row" style="color:#c0392b;">Erro: ${e.message}</div>`;
+  } finally {
+    buscando = false;
+    document.getElementById('btn-buscar').disabled = false;
+    document.getElementById('btn-mais').disabled = false;
+  }
+}
+
+function renderizar() {
+  const filtered = filtroAtivo === 'todos' ? prospects : prospects.filter(p => p.status === filtroAtivo);
+  const lista = document.getElementById('lista-prospects');
+
+  document.getElementById('stat-total').textContent = prospects.length;
+  document.getElementById('stat-contatados').textContent = prospects.filter(p => p.status === 'Contatado').length;
+  document.getElementById('stat-responderam').textContent = prospects.filter(p => p.status === 'Respondeu').length;
+  document.getElementById('stat-perdidos').textContent = prospects.filter(p => p.status === 'Perdido').length;
+  document.getElementById('pagination-info').textContent = `${filtered.length} de ${prospects.length} prospects`;
+
+  if (filtered.length === 0) {
+    lista.innerHTML = '<div class="empty-row">Nenhum prospect neste filtro</div>';
+    return;
+  }
+
+  lista.innerHTML = filtered.map((p) => {
+    const idx = prospects.indexOf(p);
+    const cidade = p.cidade ? `<span class="regiao-tag">${p.cidade}</span>` : '';
+    return `<div class="prospect-row">
+      <div>
+        <div class="prospect-name">${p.nome}${cidade}</div>
+        <div class="prospect-sub">${p.site || ''}</div>
+      </div>
+      <div style="color:#555; font-size:12px; line-height:1.4;">${p.especialidade}</div>
+      <div>
+        <div style="font-size:12px; color:#333;">${p.email}</div>
+        <div style="font-size:11px; color:#999;">${p.telefone}</div>
+      </div>
+      <div><span class="badge ${statusMap[p.status] || 'badge-novo'}">${p.status}</span></div>
+      <div style="white-space:nowrap;">
+        <button class="action-btn" onclick="mudarStatus(${idx})" title="Avançar status">›</button>
+        <button class="del-btn" onclick="remover(${idx})" title="Remover">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function mudarStatus(idx) {
+  const ciclo = ['Novo', 'Contatado', 'Respondeu', 'Perdido'];
+  const atual = ciclo.indexOf(prospects[idx].status);
+  prospects[idx].status = ciclo[(atual + 1) % ciclo.length];
+  renderizar();
+}
+
+function remover(idx) {
+  prospects.splice(idx, 1);
+  renderizar();
+}
+
+function limparLista() {
+  if (!confirm('Limpar toda a lista? Essa ação não pode ser desfeita.')) return;
+  prospects = [];
+  document.getElementById('btn-limpar').style.display = 'none';
+  renderizar();
+  document.getElementById('lista-prospects').innerHTML = '<div class="empty-row">Lista limpa. Configure os parâmetros e clique em Buscar.</div>';
+}
+
+function filtrar(status, btn) {
+  filtroAtivo = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderizar();
+}
+
+function exportarCSV() {
+  if (prospects.length === 0) { alert('Nenhum prospect para exportar.'); return; }
+  const header = 'Nome,Especialidade,Email,Telefone,Site,Cidade,Status';
+  const rows = prospects.map(p =>
+    `"${(p.nome||'').replace(/"/g,'""')}","${(p.especialidade||'').replace(/"/g,'""')}","${p.email||''}","${p.telefone||''}","${p.site||''}","${p.cidade||''}","${p.status||'Novo'}"`
+  );
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'prospects_sp_traducoes.csv';
+  a.click();
+}
+</script>
+</body>
+</html>
